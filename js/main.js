@@ -386,6 +386,7 @@ flow.addEventListener('pointerdown', e => {
   if (e.target.closest('.flow__arrow')) return;
   dragX = e.clientX; dragged = false;
 });
+addEventListener('pointercancel', () => { dragX = null; });
 addEventListener('pointermove', e => { if (dragX !== null && Math.abs(e.clientX - dragX) > 8) dragged = true; });
 addEventListener('pointerup', e => {
   if (dragX === null) return;
