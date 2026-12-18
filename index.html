@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="art/me/p2.webp">
-<link rel="stylesheet" href="css/style.css?v=41">
+<link rel="stylesheet" href="css/style.css?v=42">
 </head>
 <body class="is-loading">
 
@@ -350,6 +350,49 @@
       <a class="btn btn--ghost" href="https://www.behance.net/romanyzaher/projects" target="_blank" rel="noopener"><span>Behance</span></a>
     </div>
   </div>
+  <div class="wrap voices" id="voices">
+    <div class="insights" id="insights" hidden>
+      <div class="ins__head">
+        <div><p class="eyebrow light">Only you can see this</p><h3 class="ins__title">Visitors <em>&amp; reach</em></h3></div>
+        <div class="ins__tools">
+          <button data-days="7">7 days</button><button data-days="30" class="is-on">30 days</button><button data-days="90">90 days</button>
+          <button id="insRefresh" aria-label="Refresh">↻</button><button id="insOut">Sign out</button>
+        </div>
+      </div>
+      <div class="ins__kpis" id="insKpis"></div>
+      <div class="ins__grid">
+        <section class="ins__box ins__box--wide"><h4>Visits per day</h4><div id="insDays"></div></section>
+        <section class="ins__box"><h4>How far people scroll</h4><ul class="ins__bars" id="insDepth"></ul></section>
+        <section class="ins__box"><h4>Projects opened</h4><ul class="ins__bars" id="insProjects"></ul></section>
+        <section class="ins__box"><h4>Where they came from</h4><ul class="ins__bars" id="insSources"></ul></section>
+        <section class="ins__box"><h4>Devices</h4><ul class="ins__bars" id="insDevices"></ul></section>
+        <section class="ins__box ins__box--wide"><h4>Latest visits</h4>
+          <div class="ins__table"><table><thead><tr><th>When</th><th>Device</th><th>Source</th><th>Scrolled</th><th>Time</th><th>Projects</th></tr></thead><tbody id="insRecent"></tbody></table></div>
+        </section>
+        <section class="ins__box ins__box--wide"><h4>Reviews waiting for approval<span id="insPendN"></span></h4><div class="voices__list voices__list--pending" id="insPending"></div></section>
+      </div>
+    </div>
+
+    <div class="voices__head">
+      <p class="eyebrow light">Kind words</p>
+      <h2 class="voices__title">What people <em>say.</em></h2>
+      <button class="btn btn--ghost" id="vOpen" type="button"><span>Leave a review</span></button>
+    </div>
+    <p class="voices__msg voices__msg--empty">No reviews yet — worked with me? Be the first to leave one.</p>
+    <p class="voices__msg voices__msg--sent">Thank you! Your review will appear here once it’s approved.</p>
+    <form class="vform" id="vForm" novalidate>
+      <label><span>Your name</span><input name="name" maxlength="60" autocomplete="name" required></label>
+      <label><span>Role &amp; company <small>(optional)</small></span><input name="role" maxlength="80" autocomplete="organization-title"></label>
+      <label class="vform__full"><span>Your review</span><textarea name="message" rows="4" maxlength="600" required></textarea></label>
+      <input class="vform__trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="vform__row vform__full">
+        <p id="vNote" class="vform__note" role="status"></p>
+        <button class="btn btn--ghost" type="button" id="vCancel"><span>Cancel</span></button>
+        <button class="btn btn--dark" type="submit"><span>Send review</span><i class="dot"></i></button>
+      </div>
+    </form>
+    <div class="voices__list" id="vList"></div>
+  </div>
   <footer class="foot wrap">
     <span>© 2026 Romany Zaher</span>
     <span>Multimedia Designer · Egypt — Saudi Arabia</span>
@@ -369,6 +412,18 @@
   <div class="case__scroll" id="caseScroll" data-lenis-prevent><div class="case__body" id="caseBody"></div></div>
 </div>
 
+<!-- Owner sign-in (open with #admin) -->
+<div class="owner" id="ownerLogin" hidden data-lenis-prevent>
+  <form class="owner__card" id="ownerForm">
+    <button type="button" class="owner__x" data-close aria-label="Close">✕</button>
+    <h3>Owner sign-in</h3>
+    <label><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+    <label><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <p id="ownerMsg" role="status"></p>
+    <button class="btn btn--dark" type="submit"><span>Sign in</span><i class="dot"></i></button>
+  </form>
+</div>
+
 <!-- Lightbox -->
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
   <button class="lightbox__x" id="lbClose" aria-label="Close">✕</button>
@@ -381,8 +436,10 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/sm.js?v=41"></script>
-<script src="js/data.js?v=41"></script>
-<script src="js/main.js?v=41"></script>
+<script src="js/sm.js?v=42"></script>
+<script src="js/data.js?v=42"></script>
+<script src="js/main.js?v=42"></script>
+<script src="js/config.js?v=42"></script>
+<script src="js/voices.js?v=42"></script>
 </body>
 </html>
