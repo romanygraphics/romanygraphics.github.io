@@ -1,6 +1,7 @@
 /* Romany Zaher — portfolio interactions */
 (() => {
 'use strict';
+const sm = s => (window.SM && SM.has(s)) ? s.replace(/\.\w+$/, '@m.webp') : s;
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -298,11 +299,11 @@ const portalHTML = (img) => {
   </div></div>`;
 };
 const coverHTML = (p, forCase = false) => {
-  if (!forCase && p.thumbStack) return `<div class="slide__stack">${p.thumbStack.map(s => `<img src="${s}" alt="" loading="lazy" draggable="false">`).join('')}</div>`;
-  if (!forCase && p.thumb) return `<img src="${p.thumb}" alt="" loading="lazy" draggable="false">`;
+  if (!forCase && p.thumbStack) return `<div class="slide__stack">${p.thumbStack.map(s => `<img src="${sm(s)}" alt="" loading="lazy" decoding="async" draggable="false">`).join('')}</div>`;
+  if (!forCase && p.thumb) return `<img src="${sm(p.thumb)}" alt="" loading="lazy" draggable="false">`;
   if (p.portal) return portalHTML(p.portalImg);
-  if (p.stack) return `<div class="slide__stack">${p.stack.map(s => `<img src="${s}" alt="" loading="lazy" draggable="false">`).join('')}</div>`;
-  const img = `<img src="${p.cover}" alt="${forCase ? p.name + ' cover' : ''}" loading="lazy" draggable="false">`;
+  if (p.stack) return `<div class="slide__stack">${p.stack.map(s => `<img src="${sm(s)}" alt="" loading="lazy" decoding="async" draggable="false">`).join('')}</div>`;
+  const img = `<img src="${sm(p.cover)}" alt="${forCase ? p.name + ' cover' : ''}" loading="lazy" draggable="false">`;
   if (p.loop) return img + `<video data-src="${p.loop}" muted loop playsinline preload="none" poster="${p.cover}"></video>`;
   return img;
 };
@@ -428,7 +429,7 @@ let lbItems = [], lbIndex = 0;
 const MODULES = new Set(['boards', 'bento', 'row', 'duo', 'full', 'vgrid', 'mosaic']);
 function tileHTML(src, alt, extra = '') {
   if (/\.mp4$/.test(src)) return `<div class="tile tile--soft rv${extra}"><video data-auto muted loop playsinline preload="none" src="${src}"></video></div>`;
-  return `<button class="tile rv${extra}" data-lb="${src}" data-cursor="Zoom"><img src="${src}" alt="${alt}" loading="lazy" draggable="false"></button>`;
+  return `<button class="tile rv${extra}" data-lb="${src}" data-cursor="Zoom"><img src="${sm(src)}" alt="${alt}" loading="lazy" decoding="async" draggable="false"></button>`;
 }
 function moduleBlock(m) {
   const head = m.title || m.note ? `<div class="m__head">${m.title ? `<h3>${m.title}</h3>` : '<span></span>'}${m.note ? `<p>${m.note}</p>` : ''}</div>` : '';
@@ -467,7 +468,7 @@ function heroVisual(p, k) {
   if (k === 'fan') return `<div class="hx__fan">${p.thumbStack.map((s, i) => `<img src="${s}" style="--i:${i - 1}" alt="" draggable="false">`).join('')}</div>`;
   const media = p.loop
     ? `<video src="${p.loop}" poster="${p.cover}" muted loop autoplay playsinline></video>`
-    : `<img src="${p.cover}" alt="${p.name} cover" draggable="false">`;
+    : `<img src="${sm(p.cover)}" alt="${p.name} cover" draggable="false">`;
   return `<div class="hx__screen">${media}</div>`;
 }
 const pad2 = n => String(n).padStart(2, '0');
@@ -550,7 +551,7 @@ function sheetBlock(m) {
   let h = m.intro ? `<p class="bs__intro rv">${m.intro}</p>` : '';
   if (m.values) h += sec('Brand values', `<div class="bs__values rv"><img src="${m.values}" alt="${m.valuesAlt || 'Brand values'}" draggable="false"></div>`);
   if (m.logos) h += sec('Logo versions', `<div class="bs__logos">${m.logos.map(l => `<div class="bs__logo rv${l.bare ? ' is-bare' : ''}" style="background:${l.bg}"><img src="${l.src}" alt="${l.alt}" draggable="false"></div>`).join('')}</div>`);
-  if (m.primary) h += sec('Primary colours', `<div class="bs__prim">${m.primary.map(c => `<figure class="bs__silk rv"><div><img src="${c.img}" alt="" draggable="false"></div><figcaption>${c.hex}</figcaption></figure>`).join('')}</div>`);
+  if (m.primary) h += sec('Primary colours', `<div class="bs__prim">${m.primary.map(c => `<figure class="bs__silk rv"><div><img src="${sm(c.img)}" alt="" draggable="false"></div><figcaption>${c.hex}</figcaption></figure>`).join('')}</div>`);
   if (m.palette) h += sec('Colour palette', `<div class="bs__pal"><div class="bs__pal-top">${m.palette.slice(0, 2).map(x => sw(x, true)).join('')}</div><div class="bs__pal-row">${m.palette.slice(2).map(x => sw(x)).join('')}</div></div>`);
   if (m.patterns) h += sec('Patterns', `<div class="bs__pats">${m.patterns.map(p => `<div class="bs__pat rv" style="background:${p.bg}"><img src="${p.src}" alt="Clemence pattern" draggable="false"></div>`).join('')}</div>`);
   return `<section class="m m--wide bs">${h}</section>`;
@@ -572,7 +573,7 @@ function sheetBlock(m) {
     let cls = 'cs__item' + (m.contain ? ' is-contain' : '');
     // editorial rhythm: one full-width image, then a pair — last odd one goes full width
     if (layout === 'editorial' && (i % 3 === 0 || (i === n - 1 && (i % 3) === 1))) cls += ' is-full';
-    return `<button class="${cls}" style="${m.contain ? '' : ratio}" data-lb="${src}" data-cursor="Zoom"><img src="${src}" alt="${m.title || ''}" loading="lazy" draggable="false"></button>`;
+    return `<button class="${cls}" style="${m.contain ? '' : ratio}" data-lb="${src}" data-cursor="Zoom"><img src="${sm(src)}" alt="${m.title || ''}" loading="lazy" decoding="async" draggable="false"></button>`;
   };
   const cols = m.cols || autoCols(m);
   const maxw = m.maxw || (m.ratio === '9/16' ? '980px' : '');
@@ -638,7 +639,7 @@ function openCase(id, push = true) {
   caseBody.innerHTML = `
     ${heroHTML(p, order.indexOf(id), order.length)}
     <div class="wrap">
-      ${p.caseCover ? `<div class="cs__cover is-board rv"><img src="${p.caseCover}" alt="${p.name} cover"></div>` : ''}
+      ${p.caseCover ? `<div class="cs__cover is-board rv"><img src="${sm(p.caseCover)}" alt="${p.name} cover" decoding="async"></div>` : ''}
       ${rest.length ? `<div class="cs__text${rest.length === 1 ? ' is-one' : ''}">${rest.map(([h, t]) => `<div><h4>${h}</h4><p>${t}</p></div>`).join('')}</div>` : '<div class="cs__gap"></div>'}
       ${p.media.map(mediaBlock).join('')}
       ${p.stat ? `<section class="cs__stat rv"><p class="cs__stat-k">Outcome</p><div class="cs__stat-n">${p.stat.n}</div><div class="cs__stat-b"><h4>${p.stat.label}</h4><p>${p.stat.text}</p></div></section>` : ''}
@@ -787,38 +788,40 @@ function runIntro() {
   // a stream of work flowing along an arc (over the counter)
   const imgs = innerWidth < 700 ? ['00','15','05','16','06','09','10','14'] : ['00','01','15','02','04','05','16','06','07','09','10','11','13','14'];
   const cards = imgs.map(n => { const d = document.createElement('div'); d.className = 'ld__card'; d.innerHTML = `<img src="art/loader/${n}.webp" alt="" decoding="async">`; orbit.appendChild(d); return d; });
-  const N = cards.length, PHI = 1.32, st = { p: 0, spd: 0.07, open: 0, fade: 1, lift: 0 };
-  let Rx = 0, Ry = 0;
+  const N = cards.length, st = { p: 0, spd: 0.42, fade: 1 };
+  const rnd = cards.map((_, i) => [Math.sin(i * 12.9898) * 0.5 + 0.5, Math.sin(i * 78.233) * 0.5 + 0.5]);
+  let W = 0, H = 0, mob = false;
   const size = () => {
-    const m = innerWidth < 700;
-    Rx = m ? innerWidth * 0.6 : Math.min(innerWidth * 0.54, 900);
-    Ry = m ? innerHeight * 0.26 : Math.min(innerHeight * 0.42, 400);
-    orbit.style.setProperty('--cw', Math.round(m ? innerWidth * 0.21 : Math.max(96, Math.min(innerWidth * 0.1, 150))) + 'px');
+    W = innerWidth; H = innerHeight; mob = W < 700;
+    orbit.style.setProperty('--cw', Math.round(mob ? W * 0.3 : Math.max(110, Math.min(W * 0.11, 170))) + 'px');
   };
   size(); addEventListener('resize', size);
+  const lerp = (a, b, t) => a + (b - a) * t;
   let last = performance.now();
   spinTick = () => {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;
     st.p = (st.p + st.spd * dt) % 1;
     for (let i = 0; i < N; i++) {
-      const u = (st.p + i / N) % 1, ph = (u - 0.5) * 2 * PHI, s = Math.sin(ph), c = Math.cos(ph);
-      const x = s * Rx * (0.35 + 0.65 * st.open), y = (0.62 - c) * Ry * st.open - st.lift, z = c * 140 - 40;
-      const edge = Math.min(1, (0.5 - Math.abs(u - 0.5)) * 7);
-      cards[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateZ(${(ph * 24).toFixed(2)}deg) rotateY(${(ph * -14).toFixed(2)}deg)`;
-      cards[i].style.opacity = (edge * st.fade * Math.min(1, st.open * 1.6)).toFixed(3);
+      const t = (st.p + i / N) % 1, e = 1 - Math.pow(1 - t, 1.6), side = i % 2 ? 1 : -1, [r1, r2] = rnd[i];
+      // start: huge, right in front of the camera, off to one side — end: tiny, far away on a high arc
+      const sx = side * (mob ? 0.16 + 0.14 * r1 : 0.14 + 0.2 * r1) * W, sy = (r2 - 0.45) * H * 0.34;
+      const ex = ((i + 0.5) / N - 0.5) * W * (mob ? 3.2 : 2.6), ey = -H * (mob ? 1.05 : 0.95) + Math.abs(((i + 0.5) / N - 0.5)) * H * 0.9;
+      const x = lerp(sx, ex, e), y = lerp(sy, ey, e), z = lerp(mob ? 700 : 880, -2800, e);
+      cards[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(side * -32 * (1 - e)).toFixed(2)}deg) rotateZ(${(side * 6 * (1 - e)).toFixed(2)}deg)`;
+      const op = t < 0.07 ? t / 0.07 : t > 0.78 ? (1 - t) / 0.22 : 1;
+      cards[i].style.opacity = (op * st.fade).toFixed(3);
+      cards[i].style.zIndex = Math.round(1000 - t * 1000);
     }
-  };
-  gsap.ticker.add(spinTick);
+  };  gsap.ticker.add(spinTick);
 
   const o = { v: 0 }, imgReady = Promise.race([Promise.all(cards.map(c => c.firstChild.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
   const paint = () => { count.textContent = Math.round(o.v); };
   const tl = gsap.timeline({ paused: true, onComplete: done });
   tl.to('.ld__glow', { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
     .from('.ld__core', { y: 24, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0)
-    .to(st, { open: 1, duration: 1.3, ease: 'expo.out' }, 0)
-    .fromTo(st, { spd: 0.55 }, { spd: 0.07, duration: 1.4, ease: 'power3.out' }, 0)
+    .fromTo(st, { spd: 0.9 }, { spd: 0.38, duration: 1.2, ease: 'power2.out' }, 0)
     .to(o, { v: 100, duration: 1.7, ease: 'power2.inOut', onUpdate: paint }, 0.1)
-    .to(st, { spd: 0.6, lift: 60, fade: 0, duration: 0.7, ease: 'power2.in' }, '-=0.15')
+    .to(st, { spd: 1.1, fade: 0, duration: 0.7, ease: 'power2.in' }, '-=0.15')
     .to('.ld__core', { y: -20, opacity: 0, duration: 0.45, ease: 'power2.in' }, '<0.1')
     .to('.ld__foot, .ld__glow', { opacity: 0, duration: 0.4 }, '<')
     .fromTo(loader, { clipPath: 'circle(110% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.9, ease: 'expo.inOut' }, '-=0.35')
