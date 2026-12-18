@@ -567,7 +567,7 @@ function sheetBlock(m) {
   if (MODULES.has(m.type)) return moduleBlock(m);
   const title = m.title ? `<h3>${m.title}</h3>` : '';
   if (m.type === 'video') {
-    const attrs = m.loop ? 'muted loop autoplay playsinline' : 'controls playsinline preload="metadata"';
+    const attrs = m.loop ? 'data-auto muted loop playsinline preload="none"' : 'controls playsinline preload="metadata"';
     return `<section class="cs__block">${title}<div class="cs__video"><video ${attrs} src="${m.src}"${m.poster ? ` poster="${m.poster}"` : ''}></video></div></section>`;
   }
   if (m.type === 'embed') {

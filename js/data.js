@@ -91,7 +91,7 @@ window.PROJECTS = [
   {
     id: 'shotla', name: 'Shotla', cat: 1,
     tag: 'Coffee equipment · Product compositing',
-    cover: 'art/shotla/0.webp', thumb: 'art/p/shotla/thumb.webp', heroArt: 'art/p/shotla/welcome.webp', heroBleed: true, heroPodium: true, tint: '#0b678b',
+    cover: 'art/shotla/0.webp', thumb: 'art/p/shotla/thumb.webp', heroArt: 'art/p/shotla/welcome-2.webp', heroBleed: true, heroPodium: true, tint: '#0b678b',
     blurb: 'Hand-built product visuals for a Saudi pour-over coffee brand.',
     link: 'https://www.behance.net/gallery/241419643/SHOTLA-Coffee-Brewing-Equipment-Visuals',
     text: [
@@ -111,7 +111,7 @@ window.PROJECTS = [
   {
     id: 'wolf', name: 'Bowling Wolf', cat: 1,
     tag: 'Gaming · Social media design',
-    cover: 'art/wolf/0.webp', thumb: 'art/p/wolf/thumb.webp', heroArt: 'art/p/wolf/welcome.webp', heroBleed: true, tint: '#2a1150',
+    cover: 'art/wolf/0.webp', thumb: 'art/p/wolf/thumb.webp', heroArt: 'art/p/wolf/welcome-2.webp', heroBleed: true, tint: '#2a1150',
     blurb: 'A loud, competitive social voice for a gaming venue.',
     link: 'https://www.behance.net/gallery/212008465/BOWLING-WOLF-SOCIAL-MEDIA-DESIGNS',
     text: [
