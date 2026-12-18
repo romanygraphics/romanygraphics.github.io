@@ -32,6 +32,7 @@ async function authFetch(grant, body) {
 function saveSess(j) {
   sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at };
   localStorage.setItem(OWN, JSON.stringify(sess));
+  localStorage.setItem('rz_notrack', '1');
 }
 function signOut() { sess = null; localStorage.removeItem(OWN); document.body.classList.remove('is-owner'); $('#insights').hidden = true; loadReviews(); }
 async function token() {
@@ -54,7 +55,18 @@ async function api(path, { method = 'GET', body, auth = false, prefer } = {}) {
 
 /* ---------------- Visit tracking ---------------- */
 function track() {
-  if (isOwner() || MOCK || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  // Romany's own devices: open the site once with #me to stop counting this device (#me-off to undo)
+  if (location.hash === '#me' || location.hash === '#me-off') {
+    if (location.hash === '#me') localStorage.setItem('rz_notrack', '1'); else localStorage.removeItem('rz_notrack');
+    const on = location.hash === '#me';
+    history.replaceState(null, '', location.pathname + location.search);
+    const t = document.createElement('div');
+    t.textContent = on ? 'This device is no longer counted in visits ✓' : 'This device is counted again';
+    t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:3000;padding:12px 20px;border-radius:99px;background:#151413;color:#EFECE6;font:500 14px Manrope,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+    if (!on) location.reload();
+  }
+  if (localStorage.getItem('rz_notrack') || isOwner() || MOCK || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   const sid = rand();
   let vid = localStorage.getItem('rz_vid');
   if (!vid) { vid = rand(); localStorage.setItem('rz_vid', vid); }
