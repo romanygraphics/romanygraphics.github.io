@@ -792,54 +792,78 @@ function runIntro() {
   };
   if (!hasGSAP || reduced) { done(); return; }
 
-  // a stream of work flowing along an arc (over the counter)
-  const imgs = innerWidth < 700 ? ['00','15','05','16','06','09','10','14'] : ['00','01','15','02','04','05','16','06','07','09','10','11','13','14'];
-  const cards = imgs.map(n => { const d = document.createElement('div'); d.className = 'ld__card'; d.innerHTML = `<img src="art/loader/${n}.webp" alt="" decoding="async">`; orbit.appendChild(d); return d; });
-  const N = cards.length, st = { p: 0, spd: 0.42, fade: 1 };
-  const rnd = cards.map((_, i) => [Math.sin(i * 12.9898) * 0.5 + 0.5, Math.sin(i * 78.233) * 0.5 + 0.5]);
-  let W = 0, H = 0, mob = false;
-  const size = () => {
-    W = innerWidth; H = innerHeight; mob = W < 700;
-    orbit.style.setProperty('--cw', Math.round(mob ? W * 0.3 : Math.max(110, Math.min(W * 0.11, 170))) + 'px');
+  // one continuous ribbon of work riding a 3D path: rises from bottom-left, sweeps right past the camera, then streams away up-right
+  const mobI = innerWidth < 700, NI = 22;
+  const order = mobI ? [0,2,5,8,11,13,16,18,1,4,6,9,12,14,19,20] : [...Array(NI).keys()];
+  const cards = order.map(n => { const d = document.createElement('div'); d.className = 'ld__card'; d.innerHTML = `<img src="art/loader/r${String(n).padStart(2, '0')}.webp" alt="" decoding="async">`; orbit.appendChild(d); return d; });
+  const N = cards.length, st = { head: 0 };
+  // control points: x,y as fraction of the viewport (from centre), z in px (camera at +PERSP)
+  const CP = mobI
+    ? [[-1.1,.5,-250],[-.6,.16,-450],[0,-.02,-560],[.65,-.04,-420],[.85,0,0],[.35,.02,330],[-.35,.02,330],[-.9,.02,-40],[-1.05,.03,-380],[-.6,-.12,-520],[.1,-.26,-520],[.8,-.38,-520],[1.7,-.55,-520]]
+    : [[-.8,.75,-300],[-.38,.24,-750],[.05,.03,-950],[.46,-.02,-700],[.6,0,20],[.26,.02,430],[-.26,.02,430],[-.66,.02,-60],[-.8,.04,-700],[-.45,-.12,-950],[.05,-.29,-950],[.6,-.47,-950],[1.35,-.72,-950]];
+  const PERSP = mobI ? 800 : 1000;
+  let W, H, CW, GAP, LUT, LEN, TLEN, TT;
+  const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
+  const build = () => {
+    W = innerWidth; H = innerHeight;
+    CW = Math.round(mobI ? W * 0.46 : Math.max(180, Math.min(W * 0.17, 260)));
+    GAP = CW + Math.max(3, CW * 0.018);
+    orbit.style.setProperty('--cw', CW + 'px'); orbit.parentNode.style.perspective = PERSP + 'px';
+    const P = CP.map(([x, y, z]) => [x * W, y * H, z]); const pts = [];
+    for (let k = 0; k < P.length - 1; k++) {
+      const p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(P.length - 1, k + 2)];
+      for (let q = 0; q < 60; q++) { const t = q / 60; pts.push([0, 1, 2].map(c => cr(p0[c], p1[c], p2[c], p3[c], t))); }
+    }
+    pts.push(P[P.length - 1]);
+    let acc = 0; LUT = pts.map((p, i) => { if (i) acc += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]); return [acc, p]; });
+    LEN = acc; TLEN = LEN + GAP * N;
+    // "time" table: slow the ribbon down while it is close to the camera (like the reference)
+    TT = []; let tt = 0;
+    for (let h = 0; h <= TLEN; h += 40) { const m = at(h - GAP * N * 0.5); const near = m ? Math.max(0, m[2]) / (PERSP * 0.45) : 0; tt += 40 * (1 + 1.4 * Math.min(1, near)); TT.push([h, tt]); }
   };
-  size(); addEventListener('resize', size);
-  const lerp = (a, b, t) => a + (b - a) * t;
+  const at = s => {
+    if (s < 0 || s > LEN) return null;
+    let lo = 0, hi = LUT.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (LUT[m][0] < s) lo = m; else hi = m; }
+    const [s0, a] = LUT[lo], [s1, b] = LUT[hi], f = (s - s0) / ((s1 - s0) || 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  };
+  const headAt = p => { const T = TT[TT.length - 1][1] * p; let lo = 0, hi = TT.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TT[m][1] < T) lo = m; else hi = m; } const [h0, t0] = TT[lo], [h1, t1] = TT[hi]; return h0 + (h1 - h0) * ((T - t0) / ((t1 - t0) || 1)); };
+  build(); addEventListener('resize', build);
   let last = performance.now();
   spinTick = () => {
-    const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;
-    st.p = (st.p + st.spd * dt) % 1;
+    const head = headAt(st.head);
     for (let i = 0; i < N; i++) {
-      const t = (st.p + i / N) % 1, e = 1 - Math.pow(1 - t, 1.6), side = i % 2 ? 1 : -1, [r1, r2] = rnd[i];
-      // start: huge, right in front of the camera, off to one side — end: tiny, far away on a high arc
-      const sx = side * (mob ? 0.16 + 0.14 * r1 : 0.14 + 0.2 * r1) * W, sy = (r2 - 0.45) * H * 0.34;
-      const ex = ((i + 0.5) / N - 0.5) * W * (mob ? 3.2 : 2.6), ey = -H * (mob ? 1.05 : 0.95) + Math.abs(((i + 0.5) / N - 0.5)) * H * 0.9;
-      const x = lerp(sx, ex, e), y = lerp(sy, ey, e), z = lerp(mob ? 700 : 880, -2800, e);
-      cards[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(side * -32 * (1 - e)).toFixed(2)}deg) rotateZ(${(side * 6 * (1 - e)).toFixed(2)}deg)`;
-      const op = t < 0.07 ? t / 0.07 : t > 0.78 ? (1 - t) / 0.22 : 1;
-      cards[i].style.opacity = (op * st.fade).toFixed(3);
-      cards[i].style.zIndex = Math.round(1000 - t * 1000);
+      const s = head - i * GAP, c = cards[i], p = at(s), q = p && (at(s + 6) || p), r = p && (at(s - 6) || p);
+      if (!p) { c.style.visibility = 'hidden'; continue; }
+      let tx = q[0] - r[0], ty = q[1] - r[1], tz = q[2] - r[2];
+      if (tx < 0) { tx = -tx; ty = -ty; tz = -tz; } // keep the face towards the camera
+      const yaw = Math.atan2(-tz, tx) * 57.2958, roll = Math.atan2(ty, Math.hypot(tx, tz)) * 57.2958;
+      c.style.visibility = 'visible';
+      c.style.transform = `translate3d(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px,${p[2].toFixed(1)}px) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg)`;
+      c.style.zIndex = Math.round(4000 + p[2]);
+      const edge = Math.min(1, s / 260, (LEN - s) / 120);
+      c.style.opacity = Math.max(0, edge).toFixed(3);
     }
-  };  gsap.ticker.add(spinTick);
+  };
+  gsap.ticker.add(spinTick);
 
   const o = { v: 0 }, imgReady = Promise.race([Promise.all(cards.map(c => c.firstChild.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
   const paint = () => { count.textContent = Math.round(o.v); };
+  const RIB = mobI ? 4 : 4.6;
   const tl = gsap.timeline({ paused: true, onComplete: done });
-  tl.to('.ld__glow', { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
-    .from('.ld__core', { y: 24, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0)
-    .fromTo(st, { spd: 0.9 }, { spd: 0.38, duration: 1.2, ease: 'power2.out' }, 0)
-    .to(o, { v: 100, duration: 1.7, ease: 'power2.inOut', onUpdate: paint }, 0.1)
-    .to(st, { spd: 1.1, fade: 0, duration: 0.7, ease: 'power2.in' }, '-=0.15')
-    .to('.ld__core', { y: -20, opacity: 0, duration: 0.45, ease: 'power2.in' }, '<0.1')
-    .to('.ld__foot, .ld__glow', { opacity: 0, duration: 0.4 }, '<')
-    .fromTo(loader, { clipPath: 'circle(110% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.9, ease: 'expo.inOut' }, '-=0.35')
-    .from('.portrait', { y: 120, opacity: 0, duration: 1.4, ease: 'expo.out' }, '-=0.55')
+  tl.from('.ld__core', { y: 18, opacity: 0, duration: 0.7, ease: 'expo.out' }, 0)
+    .to(st, { head: 1, duration: RIB, ease: 'sine.inOut' }, 0)
+    .to(o, { v: 100, duration: RIB * 0.52, ease: 'power2.inOut', onUpdate: paint }, 0.05)
+    .to('.ld__core, .ld__foot', { opacity: 0, filter: 'blur(8px)', duration: 0.5, ease: 'power2.in' }, RIB * 0.56)
+    .to(loader, { backgroundColor: 'rgba(239,236,230,0)', duration: 0.7, ease: 'power2.inOut' }, RIB * 0.6)
+    .set(loader, { pointerEvents: 'none' }, RIB * 0.6)
+    .from('.portrait', { y: 120, opacity: 0, duration: 1.4, ease: 'expo.out' }, RIB * 0.62)
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, '<0.1')
     .from('.hero__intro .eyebrow, .hero__lede, .hero__actions', { y: 24, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
     .fromTo(hero, { enter: 0 }, { enter: 1, duration: 1.6, ease: 'expo.out' }, '<0.1')
     .add(playHero, '<')
     .from('.nav > *', { y: -30, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, '<0.2')
-    .from('.hero__foot', { opacity: 0, duration: 1 }, '<');
-  imgReady.then(() => { last = performance.now(); tl.play(); });
+    .from('.hero__foot', { opacity: 0, duration: 1 }, '<');  imgReady.then(() => { last = performance.now(); tl.play(); });
 }
 
 counters();
