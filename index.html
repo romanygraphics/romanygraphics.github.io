@@ -14,17 +14,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="art/me/p2.webp">
-<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body class="is-loading">
 
 <!-- Loader -->
 <div class="loader" aria-hidden="true">
-  <div class="loader__inner">
-    <span class="loader__name">Romany <em>Zaher</em></span>
-    <span class="loader__count"><span id="count">0</span>%</span>
+  <div class="ld">
+    <i class="ld__glow"></i>
+    <div class="ld__stage"><div class="ld__orbit" id="ldOrbit"></div></div>
+    <div class="ld__dial">
+      <svg viewBox="0 0 320 320" id="ldDial"><circle class="ld__track" cx="160" cy="160" r="118"/><circle class="ld__arc" id="ldArc" cx="160" cy="160" r="118" pathLength="100"/></svg>
+      <div class="ld__core"><span class="ld__num"><span id="count">0</span><sup>%</sup></span><span class="ld__cap">Loading the work</span></div>
+    </div>
   </div>
-  <div class="loader__bar"><span></span></div>
+  <div class="ld__foot"><span>Multimedia designer</span><span id="ldTag">Social · AI video · Brand</span></div>
 </div>
 
 <!-- Cursor -->
@@ -281,11 +285,11 @@
   <div class="wrap about__grid">
     <div class="about__photo">
       <div class="about__glow" aria-hidden="true"></div>
-      <img class="about__cut" src="art/me/p3.webp" alt="Portrait of Romany Zaher" loading="lazy">
+      <img class="about__cut" src="art/me/about.webp" alt="Portrait of Romany Zaher" width="1124" height="918" decoding="async">
       <span class="about__base" aria-hidden="true"></span>
       <span class="about__stamp" aria-hidden="true">
         <svg viewBox="0 0 100 100"><defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#circ">MULTIMEDIA DESIGNER • PORTFOLIO 2026 • </textPath></text></svg>
-        <b>✳</b>
+        <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></b>
       </span>
     </div>
     <div class="about__copy">
@@ -377,7 +381,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/data.js?v=22"></script>
-<script src="js/main.js?v=22"></script>
+<script src="js/data.js?v=24"></script>
+<script src="js/main.js?v=24"></script>
 </body>
 </html>
