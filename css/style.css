@@ -840,9 +840,10 @@ html,body{overflow-x:clip}.work,.marquee,.journey{overflow-x:clip}
 @media (hover:none),(max-width:820px){
   .ocard,.nav__pill,.case__back,.case__x,.slide__badge,.flow__arrow,.cinema__badge,.btn--ghost,.hero__replay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .ocard{background:rgba(250,249,246,.94)}
-  .nav__pill,.case__back,.case__x,.flow__arrow{background:rgba(247,245,241,.94)}
+  .nav__pill,.flow__arrow{background:rgba(247,245,241,.94)}
   .slide.is-side{filter:brightness(.7)}
   .hx__glow{animation:none;filter:blur(18px)}
   .hx__orbit{display:none}
   .rv{transform:translate3d(0,22px,0);transition:opacity .7s var(--ease),transform .9s var(--ease)}
 }@media (max-width:820px){.m-bento{grid-template-columns:1fr 1fr!important;gap:8px}.m-bento .tile:first-child{grid-column:1/-1;grid-row:auto}.m-boards,.m-full{gap:8px}}
+@media (hover:none),(max-width:820px){.case__back,.case__x{background:color-mix(in srgb,var(--c-bg) 92%,transparent)}}
