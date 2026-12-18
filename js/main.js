@@ -526,8 +526,15 @@ function setupHero() {
   hxCleanup = () => { cancelAnimationFrame(raf); hx.removeEventListener('pointermove', onMove); removeEventListener('resize', onResize); };
 }
 let caseIO = null;
+let casePre = null;
 function setupCaseMotion() {
   if (caseIO) caseIO.disconnect();
+  // native lazy-loading inside the overlay scroller starts far too late — fetch ~2.5 screens ahead ourselves
+  if (casePre) casePre.disconnect();
+  const lazy = $$('img[loading="lazy"]', caseBody);
+  lazy.slice(0, 6).forEach(i => { i.loading = 'eager'; i.fetchPriority = 'high'; });
+  casePre = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.loading = 'eager'; casePre.unobserve(e.target); } }), { root: $('#caseScroll'), rootMargin: '2500px 0px' });
+  lazy.slice(6).forEach(i => casePre.observe(i));
   const els = $$('.rv, [data-auto]', caseBody);
   if (reduced) { els.forEach(e => e.classList.add('is-in')); return; }
   caseIO = new IntersectionObserver(entries => entries.forEach(en => {
