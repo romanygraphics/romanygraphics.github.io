@@ -773,7 +773,7 @@ function reveals() {
 
 /* ---------------- Loader / intro ---------------- */
 function runIntro() {
-  const loader = $('.loader'), count = $('#count'), arc = $('#ldArc'), dial = $('#ldDial'), orbit = $('#ldOrbit');
+  const loader = $('.loader'), count = $('#count'), orbit = $('#ldOrbit');
   let spinTick = null;
   const done = () => {
     if (spinTick) gsap.ticker.remove(spinTick);
@@ -784,58 +784,44 @@ function runIntro() {
   };
   if (!hasGSAP || reduced) { done(); return; }
 
-  // dial: ticks + numbers around the ring
-  const NS = 'http://www.w3.org/2000/svg', T = 60, ticks = [], lbls = [];
-  for (let i = 0; i < T; i++) {
-    const a = (i / T) * Math.PI * 2 - Math.PI / 2, major = i % 6 === 0;
-    const r1 = major ? 126 : 129, r2 = 136, l = document.createElementNS(NS, 'line');
-    l.setAttribute('x1', 160 + Math.cos(a) * r1); l.setAttribute('y1', 160 + Math.sin(a) * r1);
-    l.setAttribute('x2', 160 + Math.cos(a) * r2); l.setAttribute('y2', 160 + Math.sin(a) * r2);
-    l.setAttribute('class', 'ld__tick' + (major ? ' is-major' : '')); dial.appendChild(l); ticks.push(l);
-    if (major) {
-      const b = ((i + 6) / T) * Math.PI * 2 - Math.PI / 2, tx = document.createElementNS(NS, 'text');
-      tx.setAttribute('x', (160 + Math.cos(b) * 152).toFixed(1)); tx.setAttribute('y', (160 + Math.sin(b) * 152).toFixed(1));
-      tx.setAttribute('class', 'ld__lbl'); tx.textContent = String((i / 6 + 1) * 10).padStart(2, '0'); dial.appendChild(tx); lbls.push(tx);
-    }
-  }
-  // orbit of work
-  const imgs = ['00','01','15','02','04','05','16','06','07','09','10','11','13','14'];
+  // a stream of work flowing along an arc (over the counter)
+  const imgs = innerWidth < 700 ? ['00','15','05','16','06','09','10','14'] : ['00','01','15','02','04','05','16','06','07','09','10','11','13','14'];
   const cards = imgs.map(n => { const d = document.createElement('div'); d.className = 'ld__card'; d.innerHTML = `<img src="art/loader/${n}.webp" alt="" decoding="async">`; orbit.appendChild(d); return d; });
-  const N = cards.length, st = { a: 0, spd: 0.55, rf: 0, fade: 1 };
-  let R = 0;
-  let kY = 0.34;
-  const size = () => { const m = innerWidth < 700; R = m ? innerWidth * 0.5 : Math.min(innerWidth * 0.4, 440); kY = m ? Math.min(1.35, innerHeight / innerWidth * 0.62) : 0.34; orbit.style.setProperty('--cw', Math.round(m ? R * 0.5 : Math.max(58, Math.min(R * 0.31, 134))) + 'px'); };
+  const N = cards.length, PHI = 1.32, st = { p: 0, spd: 0.07, open: 0, fade: 1, lift: 0 };
+  let Rx = 0, Ry = 0;
+  const size = () => {
+    const m = innerWidth < 700;
+    Rx = m ? innerWidth * 0.6 : Math.min(innerWidth * 0.54, 900);
+    Ry = m ? innerHeight * 0.26 : Math.min(innerHeight * 0.42, 400);
+    orbit.style.setProperty('--cw', Math.round(m ? innerWidth * 0.21 : Math.max(96, Math.min(innerWidth * 0.1, 150))) + 'px');
+  };
   size(); addEventListener('resize', size);
   let last = performance.now();
   spinTick = () => {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;
-    st.a += st.spd * dt;
+    st.p = (st.p + st.spd * dt) % 1;
     for (let i = 0; i < N; i++) {
-      const th = st.a + (i / N) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), r = R * st.rf;
-      const x = s * r, z = c * r, y = c * r * kY;
-      cards[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(s * -28).toFixed(1)}deg)`;
-      cards[i].style.opacity = ((0.22 + 0.78 * (c + 1) / 2) * st.fade).toFixed(3);
+      const u = (st.p + i / N) % 1, ph = (u - 0.5) * 2 * PHI, s = Math.sin(ph), c = Math.cos(ph);
+      const x = s * Rx * (0.35 + 0.65 * st.open), y = (0.62 - c) * Ry * st.open - st.lift, z = c * 140 - 40;
+      const edge = Math.min(1, (0.5 - Math.abs(u - 0.5)) * 7);
+      cards[i].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateZ(${(ph * 24).toFixed(2)}deg) rotateY(${(ph * -14).toFixed(2)}deg)`;
+      cards[i].style.opacity = (edge * st.fade * Math.min(1, st.open * 1.6)).toFixed(3);
     }
   };
   gsap.ticker.add(spinTick);
 
-  const o = { v: 0 }, imgReady = Promise.race([Promise.all(cards.map(c => c.firstChild.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1200))]);
-  const paint = () => {
-    const v = o.v; count.textContent = Math.round(v); arc.style.strokeDasharray = `${v.toFixed(2)} 100`;
-    const on = Math.floor((v / 100) * T); ticks.forEach((t, i) => t.classList.toggle('is-on', i < on));
-    lbls.forEach((t, i) => t.classList.toggle('is-on', v >= (i + 1) * 10));
-  };
+  const o = { v: 0 }, imgReady = Promise.race([Promise.all(cards.map(c => c.firstChild.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
+  const paint = () => { count.textContent = Math.round(o.v); };
   const tl = gsap.timeline({ paused: true, onComplete: done });
-  tl.to('.ld__glow', { opacity: 1, duration: 1.2, ease: 'power2.out' }, 0)
-    .from('.ld__dial', { scale: 0.7, opacity: 0, duration: 1.1, ease: 'expo.out' }, 0)
-    .to(st, { rf: 1, duration: 1.6, ease: 'expo.out' }, 0.1)
-    .fromTo(st, { spd: 3.2 }, { spd: 0.5, duration: 2, ease: 'power2.out' }, 0.1)
-    .to(o, { v: 100, duration: 2.6, ease: 'power1.inOut', onUpdate: paint }, 0.25)
-    .to(st, { spd: 4, duration: 0.9, ease: 'power2.in' }, '-=0.5')
-    .to('.ld__dial', { scale: 1.12, opacity: 0, duration: 0.6, ease: 'power2.in' }, '+=0.05')
-    .to(st, { rf: 2.8, fade: 0, duration: 1, ease: 'power3.in' }, '<')
-    .to('.ld__foot, .ld__glow', { opacity: 0, duration: 0.5 }, '<')
-    .fromTo(loader, { clipPath: 'circle(110% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 1.1, ease: 'expo.inOut' }, '-=0.45')
+  tl.to('.ld__glow', { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
+    .from('.ld__core', { y: 24, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0)
+    .to(st, { open: 1, duration: 1.3, ease: 'expo.out' }, 0)
+    .fromTo(st, { spd: 0.55 }, { spd: 0.07, duration: 1.4, ease: 'power3.out' }, 0)
+    .to(o, { v: 100, duration: 1.7, ease: 'power2.inOut', onUpdate: paint }, 0.1)
+    .to(st, { spd: 0.6, lift: 60, fade: 0, duration: 0.7, ease: 'power2.in' }, '-=0.15')
+    .to('.ld__core', { y: -20, opacity: 0, duration: 0.45, ease: 'power2.in' }, '<0.1')
+    .to('.ld__foot, .ld__glow', { opacity: 0, duration: 0.4 }, '<')
+    .fromTo(loader, { clipPath: 'circle(110% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.9, ease: 'expo.inOut' }, '-=0.35')
     .from('.portrait', { y: 120, opacity: 0, duration: 1.4, ease: 'expo.out' }, '-=0.55')
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, '<0.1')
     .from('.hero__intro .eyebrow, .hero__lede, .hero__actions', { y: 24, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
