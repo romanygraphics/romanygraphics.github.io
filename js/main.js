@@ -859,7 +859,7 @@ function runIntro() {
     .to(loader, { backgroundColor: 'rgba(239,236,230,0)', duration: 0.7, ease: 'power2.inOut' }, RIB * 0.6)
     .set(loader, { pointerEvents: 'none' }, RIB * 0.6)
     .set('.portrait', { zIndex: 1001 }, RIB * 0.6)
-    .from('.portrait', { y: 120, opacity: 0, duration: 1.4, ease: 'expo.out' }, RIB * 0.62)
+    .from('.portrait', { yPercent: 70, duration: 1.4, ease: 'expo.out' }, RIB * 0.6)
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, '<0.1')
     .from('.hero__intro .eyebrow, .hero__lede, .hero__actions', { y: 24, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
     .fromTo(hero, { enter: 0 }, { enter: 1, duration: 1.6, ease: 'expo.out' }, '<0.1')
