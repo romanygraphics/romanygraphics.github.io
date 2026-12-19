@@ -666,6 +666,7 @@ function openCase(id, push = true) {
   lenis && lenis.stop();
   $$('.cinema video, .slide video').forEach(v => v.pause());
   if (push) history.pushState({ case: id }, '', '#work/' + id);
+  dispatchEvent(new CustomEvent('case:open', { detail: id }));
   document.title = `${p.name} — Romany Zaher`;
   if (hasGSAP && !reduced) {
     gsap.fromTo($$('.hx__title .w > span', caseBody), { yPercent: 105 }, { yPercent: 0, duration: 1.2, stagger: 0.08, ease: 'power4.out', delay: 0.3 });

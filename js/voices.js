@@ -88,12 +88,12 @@ function track() {
     max = Math.max(max, pct());
     if (Math.floor(max / 25) > step) { step = Math.floor(max / 25); send(); }
   }, { passive: true });
-  const proj = () => { const m = location.hash.match(/^#work\/([\w-]+)/); if (m) send(m[1]); };
-  addEventListener('hashchange', proj);
+  // main.js fires case:open for every project opened (click, deep link, back/forward)
+  addEventListener('case:open', e => send(e.detail));
   document.addEventListener('visibilitychange', () => { if (document.hidden) send(); else since = Date.now(); });
   addEventListener('pagehide', () => send());
   setInterval(() => { if (!document.hidden) send(); }, 45000);
-  setTimeout(() => { max = Math.max(max, pct()); send(); proj(); }, 1500);
+  setTimeout(() => { max = Math.max(max, pct()); send(); }, 1500);
 
   if (C.clarityId) {
     (function (c, l, a, r, i, t, y) {
