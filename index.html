@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="art/me/p2.webp">
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=48">
 </head>
 <body class="is-loading">
 
@@ -363,19 +363,26 @@
       <div class="ins__head">
         <div><p class="eyebrow light">Only you can see this</p><h3 class="ins__title">Visitors <em>&amp; reach</em></h3></div>
         <div class="ins__tools">
+          <button data-days="1">Today</button>
           <button data-days="7">7 days</button><button data-days="30" class="is-on">30 days</button><button data-days="90">90 days</button>
           <button id="insRefresh" aria-label="Refresh">↻</button><button id="insOut">Sign out</button>
         </div>
       </div>
+      <div class="ins__status"><p id="insLive"></p><p id="insMe"></p></div>
       <div class="ins__kpis" id="insKpis"></div>
       <div class="ins__grid">
         <section class="ins__box ins__box--wide"><h4>Visits per day</h4><div id="insDays"></div></section>
-        <section class="ins__box"><h4>How far people scroll</h4><ul class="ins__bars" id="insDepth"></ul></section>
-        <section class="ins__box"><h4>Projects opened</h4><ul class="ins__bars" id="insProjects"></ul></section>
+        <section class="ins__box ins__box--wide"><h4>Projects</h4>
+          <div class="ins__table"><table><thead><tr><th>Project</th><th>Visits</th><th>People</th><th>Avg. time</th><th>Total time</th><th>Direct link</th></tr></thead><tbody id="insProjects"></tbody></table></div>
+        </section>
         <section class="ins__box"><h4>Where they came from</h4><ul class="ins__bars" id="insSources"></ul></section>
+        <section class="ins__box"><h4>Countries</h4><ul class="ins__bars" id="insCountries"></ul></section>
+        <section class="ins__box"><h4>How far people scroll</h4><ul class="ins__bars" id="insDepth"></ul></section>
         <section class="ins__box"><h4>Devices</h4><ul class="ins__bars" id="insDevices"></ul></section>
-        <section class="ins__box ins__box--wide"><h4>Latest visits</h4>
-          <div class="ins__table"><table><thead><tr><th>When</th><th>Device</th><th>Source</th><th>Scrolled</th><th>Time</th><th>Projects</th></tr></thead><tbody id="insRecent"></tbody></table></div>
+        <section class="ins__box ins__box--wide"><h4>Links, files and films opened</h4><ul class="ins__bars" id="insActions"></ul></section>
+        <section class="ins__box ins__box--wide"><h4>Every visit <small>Open one for the full details</small></h4>
+          <div id="insRecent"></div>
+          <div class="ins__tools ins__more"><button id="insMore" type="button" hidden>Show more</button></div>
         </section>
         <section class="ins__box ins__box--wide"><h4>Reviews waiting for approval<span id="insPendN"></span></h4><div class="voices__list voices__list--pending" id="insPending"></div></section>
       </div>
@@ -444,10 +451,10 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/sm.js?v=47"></script>
-<script src="js/data.js?v=47"></script>
-<script src="js/main.js?v=47"></script>
-<script src="js/config.js?v=47"></script>
-<script src="js/voices.js?v=47"></script>
+<script src="js/sm.js?v=48"></script>
+<script src="js/data.js?v=48"></script>
+<script src="js/main.js?v=48"></script>
+<script src="js/config.js?v=48"></script>
+<script src="js/voices.js?v=48"></script>
 </body>
 </html>

@@ -707,6 +707,7 @@ function closeCase(push = true) {
   if (!caseEl.classList.contains('is-open')) return;
   if (hxCleanup) { hxCleanup(); hxCleanup = null; }
   caseEl.classList.remove('is-open');
+  dispatchEvent(new CustomEvent('case:close'));
   caseEl.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('is-locked');
   nav.classList.remove('is-hidden');
