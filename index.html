@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="art/me/p2.webp">
-<link rel="stylesheet" href="css/style.css?v=46">
+<link rel="stylesheet" href="css/style.css?v=47">
 </head>
 <body class="is-loading">
 
@@ -44,7 +44,7 @@
 <!-- Nav -->
 <header class="nav">
   <a class="nav__logo" href="#home" aria-label="Romany Zaher — home">RZ<span>.</span></a>
-  <nav class="nav__pill" aria-label="Main">
+  <nav class="nav__pill" id="mainNav" aria-label="Main">
     <a href="#home" class="is-active">Home</a>
     <a href="#work">Work</a>
     <a href="#motion">Motion</a>
@@ -52,6 +52,7 @@
     <a href="#contact">Contact</a>
   </nav>
   <a class="btn btn--dark nav__cta" href="#contact"><span>Let’s talk</span><i class="dot"></i></a>
+  <button class="nav__menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav"><i></i><i></i></button>
 </header>
 
 <main>
@@ -317,12 +318,12 @@
       <h3 class="cv__h">Experience</h3>
       <div class="cv__item">
         <div class="cv__top"><b>Multimedia Designer</b><span>2024 — Present</span></div>
-        <p class="cv__org">Muhit · Saudi Arabia</p>
+        <p class="cv__org">Muhit&nbsp;· Saudi Arabia</p>
         <p>Designed 20+ performance-driven marketing assets across social media and print, increasing client engagement by up to 30% through strategic visual restructuring. Developed culturally aligned campaigns for Saudi audiences, with a 99% on-time delivery rate.</p>
       </div>
       <div class="cv__item">
         <div class="cv__top"><b>Graphic Designer</b><span>2021 — 2023</span></div>
-        <p class="cv__org">Infovass IT · Egypt</p>
+        <p class="cv__org">Infovass IT&nbsp;· Egypt</p>
         <p>Designed 30+ marketing assets — social campaigns, print collateral and UI/UX wireframes — boosting engagement by 25%+ and sales conversions by 15%. Expanded the client base into Kuwait and Qatar.</p>
       </div>
     </div>
@@ -403,7 +404,7 @@
   <footer class="foot wrap">
     <span>© 2026 Romany Zaher</span>
     <span>Multimedia Designer · Egypt — Saudi Arabia</span>
-    <a href="#home">Back to top ↑</a>
+    <a href="#home" class="foot__top">Back to top <span aria-hidden="true">↑</span></a>
   </footer>
 </section>
 
@@ -443,10 +444,10 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/sm.js?v=46"></script>
-<script src="js/data.js?v=46"></script>
-<script src="js/main.js?v=46"></script>
-<script src="js/config.js?v=46"></script>
-<script src="js/voices.js?v=46"></script>
+<script src="js/sm.js?v=47"></script>
+<script src="js/data.js?v=47"></script>
+<script src="js/main.js?v=47"></script>
+<script src="js/config.js?v=47"></script>
+<script src="js/voices.js?v=47"></script>
 </body>
 </html>

@@ -77,7 +77,7 @@ function onScrollNav() {
   const onDark = darkZones.some(z => { const r = z.getBoundingClientRect(); return r.top <= probe && r.bottom >= probe; });
   nav.classList.toggle('on-dark', onDark);
   const caseOpen = document.body.classList.contains('is-locked');
-  if (!caseOpen) nav.classList.toggle('is-hidden', y > lastY + 4 && y > innerHeight * 1.2 && !heroPinned());
+  if (!caseOpen && !nav.classList.contains('is-open')) nav.classList.toggle('is-hidden', y > lastY + 4 && y > innerHeight * 1.2 && !heroPinned());
   if (y < lastY - 4) nav.classList.remove('is-hidden');
   lastY = y;
   let current = 'home';
@@ -86,6 +86,20 @@ function onScrollNav() {
     if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) current = id;
   });
   navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + current));
+}
+/* mobile menu */
+const navBtn = $('.nav__menu');
+const setMenu = open => {
+  nav.classList.toggle('is-open', open);
+  navBtn.setAttribute('aria-expanded', open);
+  navBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+};
+if (navBtn) {
+  navBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  navLinks.forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); navBtn.focus(); } });
+  document.addEventListener('click', e => { if (nav.classList.contains('is-open') && !e.target.closest('.nav')) setMenu(false); });
+  addEventListener('resize', () => { if (innerWidth > 820) setMenu(false); });
 }
 let navTick = 0;
 addEventListener('scroll', () => { if (!navTick) navTick = requestAnimationFrame(() => { navTick = 0; onScrollNav(); }); }, { passive: true });
@@ -128,7 +142,10 @@ function measure() {
   const rx = mobile ? w * 0.33 : Math.min(w * 0.275, 460);
   const ry = rx * (mobile ? 0.36 : 0.28);
   const cy = h * (mobile ? 0.7 : 0.58);
-  geo = { w, h, rx, ry, cx: w / 2, cy, mobile };
+  const sr = stage.getBoundingClientRect();
+  const zone = [$('.hero__lede', intro), ...$$('.hero__actions > *', intro)].filter(Boolean).map(e => e.getBoundingClientRect());
+  const tz = zone.length ? { r: Math.max(...zone.map(z => z.right)) - sr.left, t: Math.min(...zone.map(z => z.top)) - sr.top, b: Math.max(...zone.map(z => z.bottom)) - sr.top } : null;
+  geo = { w, h, rx, ry, cx: w / 2, cy, mobile, tz, cw: ocards.map(c => c.offsetWidth), ch: ocards[0] ? ocards[0].offsetHeight : 50 };
   stage.style.setProperty('--rx2', rx * 2 + 'px');
   stage.style.setProperty('--ry2', ry * 2 + 'px');
   stage.style.setProperty('--oy', cy + 'px');
@@ -155,7 +172,7 @@ function setActive(k) {
 }
 
 function renderHero(p, time = 0) {
-  const { rx, ry, cx, cy } = geo;
+  const { rx, ry, cx, cy, w } = geo;
   // phases
   // one continuous, film-like revolution — no stops between cards
   const introOut = smooth(clamp((p - 0.2) / 0.07));
@@ -180,11 +197,20 @@ function renderHero(p, time = 0) {
   ocards.forEach((c, i) => {
     const th = rot + i * STEP - (1 - en) * 1.2;
     const depth = Math.cos(th);
-    const x = cx + Math.sin(th) * rx * spread;
+    let x = cx + Math.sin(th) * rx * spread;
     const bob = Math.sin(time * 1.4 + i * 1.7) * 4 * (1 - fin);
     const y = cy + depth * ry * spread + bob - fin * 60;
     const s = (0.8 + 0.2 * (depth + 1) / 2) * (1 - fin * 0.15) * (0.6 + 0.4 * en);
-    const o = (0.5 + 0.5 * (depth + 1) / 2) * (1 - fin) * en;
+    let o = (0.5 + 0.5 * (depth + 1) / 2) * (1 - fin) * en;
+    const hw = (geo.cw[i] || 160) * s / 2, hh = geo.ch * s / 2;
+    // keep cards inside the screen on phones
+    if (geo.mobile) { const m = 8 + hw, cl = Math.min(Math.max(x, m), w - m); x += (cl - x) * (1 - fin); }
+    // fade cards that drift under the intro copy, so the text always reads clean
+    const tz = geo.tz;
+    if (tz && introOut < 1 && y + hh > tz.t - 8 && y - hh < tz.b + 8) {
+      const k = clamp((tz.r + 28 - (x - hw)) / 70);
+      o *= 1 - k * (1 - introOut);
+    }
     c.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
     c.style.opacity = o;
     c.style.zIndex = depth > -0.2 ? 5 : 3;
@@ -209,6 +235,8 @@ function renderHero(p, time = 0) {
 measure();
 renderHero(0);
 addEventListener('resize', () => { measure(); renderHero(hero.p); });
+addEventListener('load', measure);
+if (document.fonts) document.fonts.ready.then(measure);
 
 /* The hero plays like a film: ~15s on its own, then rests on the finale. */
 const replayBtn = $('#heroReplay');
@@ -865,7 +893,7 @@ function runIntro() {
     .from('.hero__intro .eyebrow, .hero__lede, .hero__actions', { y: 24, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
     .fromTo(hero, { enter: 0 }, { enter: 1, duration: 1.6, ease: 'expo.out' }, '<0.1')
     .add(playHero, '<')
-    .from('.nav > *', { y: -30, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, '<0.2')
+    .from('.nav > *', { y: -30, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'opacity,transform,translate,rotate,scale' }, '<0.2')
     .from('.hero__foot', { opacity: 0, duration: 1 }, '<');  imgReady.then(() => { last = performance.now(); tl.play(); });
 }
 
