@@ -123,6 +123,32 @@ window.PROJECTS = [
     ]
   },
   {
+    id: 'tam', name: 'Tam Global', cat: 1,
+    tag: 'Social media · Company profile · Event print',
+    cover: 'art/p/tam/thumb.webp', thumb: 'art/p/tam/thumb.webp', cubes: ['art/p/tam/c1', 'art/p/tam/c2', 'art/p/tam/c3'], tint: '#141D3C',
+    blurb: 'Making trust visible for a Saudi excellence consultancy.',
+    link: 'https://www.behance.net/gallery/231478473/Tam-Applications',
+    text: [
+      ['Overview', 'Tam Global is a Saudi consultancy in quality and institutional excellence. It prepares organizations, especially non-profits, for standards such as ISO 9001, the EFQM model and the Trusted Charity Mark.'],
+      ['The challenge', 'Accreditation, governance and performance are serious subjects with nothing to photograph. Tam needed them to feel motivating, and needed every piece, from a single post to a roll-up, to look like one company.'],
+      ['The direction', 'Working from the company’s existing logo and colours, I set one lighting rule: a deep navy space, a single ember light on the idea, and one short Arabic headline. The same rule runs through social, the profile and the event print.']
+    ],
+    media: [
+      { type: 'compare', title: 'One light for everything', note: 'Source photos arrive in every colour. Each one is regraded into Tam’s navy and ember. Drag to compare.', items: [
+        { label: 'Performance', before: 'art/p/tam/graph-raw.webp', after: 'art/p/tam/graph-tam.webp' },
+        { label: 'Innovation', before: 'art/p/tam/infinity-raw.webp', after: 'art/p/tam/infinity-tam.webp' },
+        { label: 'Achievement', before: 'art/p/tam/hand-raw.webp', after: 'art/p/tam/hand-tam.webp' }
+      ] },
+      { type: 'mosaic', n: 4, big: [0, 11], title: 'Social posts', note: 'One idea, one light, one line. A few bright posts break the rhythm of the feed.', items: ['art/p/tam/post1.webp', 'art/p/tam/post2.webp', 'art/p/tam/post3.webp', 'art/p/tam/post4.webp', 'art/p/tam/post5.webp', 'art/p/tam/post6.webp', 'art/p/tam/post7.webp', 'art/p/tam/post8.webp', 'art/p/tam/post9.webp', 'art/p/tam/post10.webp', 'art/p/tam/post11.webp', 'art/p/tam/post12.webp', 'art/p/tam/post13.webp', 'art/p/tam/post14.webp'] },
+      { type: 'full', tight: true, title: 'Company profile', note: 'A 33-page profile that turns consulting services into calm, readable spreads.', items: ['art/p/tam/profile.webp'] },
+      { type: 'row', n: 3, items: ['art/p/tam/page1.webp', 'art/p/tam/page2.webp', 'art/p/tam/page3.webp', 'art/p/tam/page4.webp', 'art/p/tam/page5.webp', 'art/p/tam/page6.webp'] },
+      { type: 'full', title: 'Display cubes', note: 'Three stacked cubes, three messages: your steps to excellence start here, towards a sustainable future, be part of the change.', items: ['art/p/tam/cubes.webp'] },
+      { type: 'full', tight: true, title: 'Roll-ups and brochure', note: 'Event pieces that explain the services and the Trusted Charity standard at a glance.', items: ['art/p/tam/rollups.webp'] },
+      { type: 'duo', items: ['art/p/tam/brochure1.webp', 'art/p/tam/brochure2.webp'] }
+    ],
+    stat: { n: '+21%', label: 'Engagement', text: 'Increase in audience engagement over the contract with Tam Global.' }
+  },
+  {
     id: 'modd', name: 'Modd Co', cat: 1,
     tag: 'Campaign art direction · Social design',
     cover: 'art/61.webp', caseCover: 'art/p/modd/b01.webp', thumbStack: ['art/68.webp', 'art/66.webp', 'art/70.webp'], thumbTint: 'linear-gradient(145deg,#dce2e6,#aab9c2)', tint: '#132229',
@@ -237,6 +263,7 @@ window.THEMES = {
   'millango':        { bg: '#F2C230', ink: '#17130E', accent: '#8A3B12' },
   'shotla':          { bg: '#062E46', ink: '#FFFFFF', accent: '#A3E9FF', grad: 'radial-gradient(ellipse at 78% 24%,#0B678B,transparent 62%)' },
   'wolf':            { bg: '#100521', ink: '#FFFFFF', accent: '#FF76B4', grad: 'radial-gradient(ellipse at 73% 32%,#420C58,transparent 54%),linear-gradient(125deg,#070621,#210326)' },
+  'tam':             { bg: '#0F1630', ink: '#EEF0F6', accent: '#FF7A26', grad: 'radial-gradient(ellipse at 74% 30%,#24346B,transparent 58%),linear-gradient(120deg,#141D3C,#0A0F24)' },
   'modd':            { bg: '#132229', ink: '#EAF1F3', accent: '#6FD3B0', grad: 'radial-gradient(ellipse at 75% 18%,#24434F,transparent 60%)' },
   'nextgen':         { bg: '#0B0820', ink: '#F2EEFF', accent: '#3FE3F2', grad: 'radial-gradient(ellipse at 75% 18%,#33207A,transparent 60%),radial-gradient(ellipse at 10% 90%,#0E3A4A,transparent 55%)' },
   'shamael':         { bg: '#0E2440', ink: '#F3E6C4', accent: '#E2B04A' },

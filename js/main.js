@@ -479,15 +479,33 @@ function moduleBlock(m) {
   return `<section class="m${m.tight ? ' m--tight' : ''}${wide ? ' m--wide' : ''}">${head}<div class="${cls}" style="${vars.join(';')}">${tiles}</div></section>`;
 }
 
+/* Before / after: the raw photo and the finished grade, registered to the same crop. A range input drives the wipe (mouse, touch, keys). */
+function compareBlock(m) {
+  return `<section class="m"><div class="m__head"><h3>${m.title}</h3>${m.note ? `<p>${m.note}</p>` : ''}</div><div class="cmps">${m.items.map(c => `
+    <figure class="cmp rv"><div class="cmp__v"><img src="${c.after}" alt="${c.label}, finished art" loading="lazy" decoding="async" draggable="false"><img class="cmp__raw" src="${c.before}" alt="${c.label}, source photo" loading="lazy" decoding="async" draggable="false"><i class="cmp__line"></i><input type="range" min="0" max="100" value="50" aria-label="Compare source and finished art: ${c.label}" data-cursor="Drag"></div><figcaption><span>Source</span><span>Finished</span></figcaption></figure>`).join('')}</div></section>`;
+}
+function setupCompare(root) {
+  $$('.cmp', root).forEach(c => {
+    const r = $('input', c), v = $('.cmp__v', c);
+    const set = x => { v.classList.add('is-live'); v.style.setProperty('--x', x + '%'); };
+    r.addEventListener('input', () => set(r.value));
+    v.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) return; const b = v.getBoundingClientRect(); r.value = (e.clientX - b.left) / b.width * 100; set(r.value); });
+  });
+}
+
 /* ---------- Case welcome (hero) ---------- */
 function heroKind(p) {
   if (p.portal) return 'portal';
+  if (p.cubes) return 'cubes';
   if (p.heroArt) return p.heroRing ? 'ring' : p.heroBlend ? 'blend' : p.heroBleed ? 'bleed' : p.heroMark ? 'mark' : 'cut';
   if (p.loop) return 'screen';
   if (p.thumbStack) return 'fan';
   return 'screen';
 }
+// real packaging artwork folded back into 3D boxes: every face is the printed side
+const cubesHTML = p => `<div class="cb" role="img" aria-label="${p.name} display cubes"><i class="cb__floor"></i>${p.cubes.map((c, i) => `<div class="cb__c" style="--i:${i}"><div class="cb__b">${['front', 'right', 'back', 'left', 'top'].map(f => `<i class="cb__f is-${f}" style="background-image:url('${c}-${f}.webp')"></i>`).join('')}</div></div>`).join('')}</div>`;
 function heroVisual(p, k) {
+  if (k === 'cubes') return cubesHTML(p);
   if (k === 'portal') return `<div class="hx__portal">${portalHTML(p.portalImg)}</div>`;
   if (k === 'mark') return `<div class="hx__cut hx__mark" role="img" aria-label="${p.name} mark" style="-webkit-mask-image:url('${p.heroArt}');mask-image:url('${p.heroArt}')"></div>`;
   if (k === 'ring') return `<div class="hx__ped"><span class="hx__rise"><img src="${p.heroArt}" alt="${p.name} key visual" draggable="false"></span><i class="hx__ring"></i></div>`;
@@ -592,6 +610,7 @@ function sheetBlock(m) {
   return `<section class="m m--wide bs">${h}</section>`;
 }function mediaBlock(m) {
   if (m.type === 'sheet') return sheetBlock(m);
+  if (m.type === 'compare') return compareBlock(m);
   if (MODULES.has(m.type)) return moduleBlock(m);
   const title = m.title ? `<h3>${m.title}</h3>` : '';
   if (m.type === 'video') {
@@ -684,6 +703,7 @@ function openCase(id, push = true) {
   applyTheme(caseEl, THEMES[id], 'c');
   lbItems = $$('[data-lb]', caseBody);
   setupStrips(caseBody);
+  setupCompare(caseBody);
   setupCaseMotion();
   setupHero();
   caseScroll.scrollTop = 0;
