@@ -139,7 +139,7 @@ window.PROJECTS = [
         { label: 'Innovation', before: 'art/p/tam/infinity-raw.webp', after: 'art/p/tam/infinity-tam.webp' },
         { label: 'Achievement', before: 'art/p/tam/hand-raw.webp', after: 'art/p/tam/hand-tam.webp' }
       ] },
-      { type: 'mosaic', n: 4, big: [0, 11], title: 'Social posts', note: 'One idea, one light, one line. A few bright posts break the rhythm of the feed.', items: ['art/p/tam/post1.webp', 'art/p/tam/post2.webp', 'art/p/tam/post3.webp', 'art/p/tam/post4.webp', 'art/p/tam/post5.webp', 'art/p/tam/post6.webp', 'art/p/tam/post7.webp', 'art/p/tam/post8.webp', 'art/p/tam/post9.webp', 'art/p/tam/post10.webp', 'art/p/tam/post11.webp', 'art/p/tam/post12.webp', 'art/p/tam/post13.webp', 'art/p/tam/post14.webp'] },
+      { type: 'mosaic', n: 4, big: [0, 7], title: 'Social posts', note: 'One idea, one light, one line. Two bright quote posts break the rhythm of the feed.', items: ['art/p/tam/post1.webp', 'art/p/tam/post15.webp', 'art/p/tam/post16.webp', 'art/p/tam/post4.webp', 'art/p/tam/post10.webp', 'art/p/tam/post17.webp', 'art/p/tam/post11.webp', 'art/p/tam/post12.webp', 'art/p/tam/post13.webp', 'art/p/tam/post8.webp'] },
       { type: 'full', tight: true, title: 'Company profile', note: 'A 33-page profile that turns consulting services into calm, readable spreads.', items: ['art/p/tam/profile.webp'] },
       { type: 'row', n: 3, items: ['art/p/tam/page1.webp', 'art/p/tam/page2.webp', 'art/p/tam/page3.webp', 'art/p/tam/page4.webp', 'art/p/tam/page5.webp', 'art/p/tam/page6.webp'] },
       { type: 'full', title: 'Display cubes', note: 'Three stacked cubes, three messages: your steps to excellence start here, towards a sustainable future, be part of the change.', items: ['art/p/tam/cubes.webp'] },
